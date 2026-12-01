@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DeepSeek refusal fix",
+    "description": "Strips DSH identifying request headers on official DeepSeek requests, so the provider stops ending whole turns with CONTENT_REFUSED.",
+    "detail": "docs/DETAIL.md"
+  }
+}

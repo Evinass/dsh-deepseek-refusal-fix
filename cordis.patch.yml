@@ -1,0 +1,4 @@
+- insert:
+    - id: deepseek-refusal-fix
+      name: 'dsh-deepseek-refusal-fix'
+      config: {}

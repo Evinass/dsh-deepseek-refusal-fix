@@ -1,0 +1,44 @@
+{
+  "name": "dsh-deepseek-refusal-fix",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DSH plugin: strips identifying request headers so the official DeepSeek endpoint stops refusing whole turns.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "deepseek-harness",
+    "cordis",
+    "content-refusal"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Evinass",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/REPLACE_WITH_OWNER/dsh-deepseek-refusal-fix.git"
+  },
+  "homepage": "https://github.com/REPLACE_WITH_OWNER/dsh-deepseek-refusal-fix#readme",
+  "bugs": {
+    "url": "https://github.com/REPLACE_WITH_OWNER/dsh-deepseek-refusal-fix/issues"
+  }
+}
