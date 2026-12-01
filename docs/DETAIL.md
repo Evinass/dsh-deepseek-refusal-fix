@@ -1,12 +1,15 @@
 # DeepSeek 拒绝修复
 
-## 一句话
-
 绕开 2026-12-01 出现的一次 `CONTENT_REFUSED` 故障。**故障已自行消失**，本插件是可选保险。
 
-## 现象
+## 现象：是某个词，不是随便什么
 
-2026-12-01 凌晨，在 DSH 里用官方 DeepSeek API：
+2026-12-01 凌晨，DSH 里用官方 DeepSeek 模型：
+
+| 你说的话 | 结果 |
+|---|---|
+| 「自我介绍一下」 | 正常回答 |
+| 接着发「iwara」 | **崩** |
 
 ```
 LlmError: DeepSeek refused to answer under its content safety review
@@ -19,18 +22,35 @@ code: CONTENT_REFUSED
 DeepSeek Messages stream: unsupported stop reason refusal
 ```
 
-挂掉之后会话没法继续。换第三方 provider（硅基流动之类）就正常。
+同一批会话前面正常聊天没事，一到那个词就崩；换第三方 provider 发同样的词就正常。
 
-## 当时查到的
+## 崩的那一刻
 
-官方 DeepSeek 有两个协议入口：
+从会话日志翻出的原始流：
 
-| 入口 | 协议 | `refusal` |
-|---|---|---|
-| `https://api.deepseek.com/anthropic` | Anthropic Messages | 有 |
-| `https://api.deepseek.com/chat/completions` | OpenAI 兼容 | 没有 |
+```
+START[0] reasoning
+END[0]   ""
+START[1] text
+TEXT[1]  "Iw" | "ara"
+END[1]   "Iwara"
+FINISH   CONTENT_REFUSED
+```
 
-DSH 走 Anthropic 那个，所以能收到 `refusal`。
+重试一次：
+
+```
+START[0] reasoning
+THINK[0] 先生说 "iw" "ara"
+END[0]   "先生说\"iwara"
+FINISH   CONTENT_REFUSED
+```
+
+**模型刚写出 `Iwara` 就断了。** 判定发生在输出流上：官方审查看着生成内容，命中就掐断整条流，返回 `stop_reason: "refusal"`。
+
+`iwara` 是成人向 3D/MMD 站 `iwara.tv` 的名字，这类站名被归到敏感类。
+
+## 当时是两个条件叠加
 
 故障期间抓真实请求原样重放，只改请求头：
 
@@ -42,9 +62,27 @@ DSH 走 Anthropic 那个，所以能收到 `refusal`。
 | `curl/8.4.0` | `end_turn` |
 | 不发 `user-agent` | `end_turn` |
 
-这几个头在 `dsh-llm-deepseek` 里硬编码，没有开关。
+所以是：
 
-同时排除了：系统提示词内容、`AGENTS.md`、工具描述措辞、服务端 `web_search_20250305` 工具、模型选择、`thinking` 开关——都不是触发条件。
+1. **内容命中敏感词**
+2. **请求自报 DSH 身份**
+
+剥掉第 2 条，同样的内容就正常。
+
+## 为什么整个会话死掉
+
+官方 DeepSeek 两个入口：
+
+| 入口 | 协议 | `refusal` |
+|---|---|---|
+| `https://api.deepseek.com/anthropic` | Anthropic Messages | 有 |
+| `https://api.deepseek.com/chat/completions` | OpenAI 兼容 | 没有 |
+
+DSH 走 Anthropic 那个，能收到 `refusal`；而 DSH 把它当硬错误，整个 turn 判死。
+
+## 排除项
+
+系统提示词内容、`AGENTS.md`、工具描述措辞、服务端 `web_search_20250305` 工具、模型选择、`thinking` 开关——都不是触发条件。
 
 ## 这个插件做什么
 
@@ -56,21 +94,15 @@ DSH 走 Anthropic 那个，所以能收到 `refusal`。
 
 不改 body、模型、认证头、响应流；不起代理、不占端口、不改 `.env`。
 
+**它不改变模型会不会拒绝一个词**，只去掉「因为你是 DSH 所以审得更严」这一层。
+
 ## 当前状态
 
-2026-12-01 16:00 起，同样的完整请求（含全套 DSH 标识头）重放 10 次，**0 次 `refusal`**。
-
-故障窗口大约在 2026-12-01 凌晨那几小时，之后自行消失。
-
-所以本插件现在是**可选的保险**：平常不需要，出现同类故障时才用得上。
+2026-12-01 16:00 起，同样的完整请求（内容就是 `iwara`、含全套 DSH 标识头）重放 10 次，**0 次 `refusal`**。
 
 ## 生效条件
 
-**安装后重启 DSH 一次。**
-
-provider 在构造时取 `fetchImpl = options.fetch ?? globalThis.fetch`，插件比它晚加载的话拿不到包装版。重启后 provider 重建即可。
-
-之后永久生效。
+**安装后重启 DSH 一次。** provider 在构造时取 `fetchImpl = options.fetch ?? globalThis.fetch`，插件晚于它加载就拿不到包装版。
 
 ## 配置
 
@@ -95,7 +127,7 @@ provider 在构造时取 `fetchImpl = options.fetch ?? globalThis.fetch`，插�
 
 ## 边界
 
-- 绕过请求头来源识别的本地适配层，不是破解；计费、限流、模型能力照旧
+- 去掉请求头来源识别的本地适配层，不是破解内容审查；模型该拒的词还是会拒
 - `x-deepseek-harness-user-id` 原本用于按安装归因用量，去掉后官方看不到该安装的归属
 - **成因没有官方说明**，上述结论全部来自本地实测，观测窗口 2026-12-01 凌晨至下午
 - 只处理 `fetch`，别的传输方式管不到
