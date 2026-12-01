@@ -35,10 +35,10 @@
   "author": "Evinass",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/REPLACE_WITH_OWNER/dsh-deepseek-refusal-fix.git"
+    "url": "git+https://github.com/Evinass/dsh-deepseek-refusal-fix.git"
   },
-  "homepage": "https://github.com/REPLACE_WITH_OWNER/dsh-deepseek-refusal-fix#readme",
+  "homepage": "https://github.com/Evinass/dsh-deepseek-refusal-fix#readme",
   "bugs": {
-    "url": "https://github.com/REPLACE_WITH_OWNER/dsh-deepseek-refusal-fix/issues"
+    "url": "https://github.com/Evinass/dsh-deepseek-refusal-fix/issues"
   }
 }
