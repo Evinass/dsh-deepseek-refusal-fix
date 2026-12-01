@@ -2,7 +2,7 @@
   "name": "dsh-deepseek-refusal-fix",
   "version": "1.0.0",
   "type": "module",
-  "description": "DSH plugin: strips identifying request headers so the official DeepSeek endpoint stops refusing whole turns.",
+  "description": "DSH plugin: strips DSH identifying request headers on api.deepseek.com. A fallback for the CONTENT_REFUSED fault observed on 2026-12-01, which has since stopped occurring.",
   "keywords": [
     "dsh",
     "dsh-plugin",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DeepSeek 拒绝修复",
-    "description": "在发往官方 DeepSeek 的请求里去掉 DSH 标识请求头，避免整个 turn 因 CONTENT_REFUSED 被判死。",
+    "description": "在发往 api.deepseek.com 的请求里去掉 DSH 标识请求头。用于 2026-12-01 出现的 CONTENT_REFUSED 故障，该故障现已不再出现。",
     "detail": "docs/DETAIL.md"
   }
 }

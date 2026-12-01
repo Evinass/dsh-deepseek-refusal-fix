@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "DeepSeek refusal fix",
-    "description": "Strips DSH identifying request headers on official DeepSeek requests, so the provider stops ending whole turns with CONTENT_REFUSED.",
+    "description": "Strips DSH identifying request headers on api.deepseek.com. A fallback for the CONTENT_REFUSED fault seen on 2026-12-01; that fault has since stopped occurring.",
     "detail": "docs/DETAIL.md"
   }
 }
